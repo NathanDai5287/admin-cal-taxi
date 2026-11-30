@@ -48,6 +48,11 @@ export function SubmitForm() {
 
     const files = event.dataTransfer.files;
     const receipt = files[0];
+    if (files.length === 0) {
+      // Images dragged from another web page often arrive as a link, not a file.
+      setReceiptError("That image could not be dropped here. Right-click it, choose Copy image, then paste with Ctrl+V or ⌘V.");
+      return;
+    }
     if (files.length !== 1) {
       setReceiptError("Drop one receipt image at a time.");
       return;
@@ -58,7 +63,13 @@ export function SubmitForm() {
       return;
     }
 
-    if (receiptRef.current) receiptRef.current.files = files;
+    const input = receiptRef.current;
+    if (input) {
+      input.files = files;
+      // Setting files programmatically does not fire change, so the preview
+      // and paste status would otherwise keep showing the previous image.
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     setReceiptError("");
   }
 
