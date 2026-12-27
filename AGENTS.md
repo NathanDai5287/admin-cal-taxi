@@ -10,7 +10,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Stack and repository map
 
-- One Next.js App Router app on Vercel, using Node.js, React, TypeScript, and
+- One Next.js App Router app, self-hosted on minmus, using Node.js, React, TypeScript, and
   Tailwind CSS with shared CSS. Supabase provides Postgres, Auth with Google
   sign-in, and file storage. See [package.json](package.json) for versions and
   commands, and [README.md](README.md) for setup.
@@ -78,14 +78,15 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Add schema changes in a new Supabase migration. Test against representative
   existing records and check affected access policies when permissions change.
 - If app code depends on a migration, record the rollout order before pushing
-  to `main`. Account for Vercel deploying while the migration is still pending.
+  to `main`. Account for minmus deploying while the migration is still pending.
 
 ## Git and production deployments
 
 Work directly on `main` and commit and push completed changes to `origin/main`.
 Do not create or deploy a feature branch unless the user explicitly requests it.
-Use commits from `origin/main` for Vercel production deployments. Checking the
-deployed Git ref and commit is optional. If Vercel is unavailable or a deployment
-fails, report the push and deployment status separately.
+Minmus builds and deploys new `origin/main` commits by itself; see
+[deploy/minmus/README.md](deploy/minmus/README.md). Checking the deployed commit is
+optional. If minmus is unavailable or a deployment fails, report the push and
+deployment status separately.
 Preserve existing live orders, approved contract PDFs, signing envelopes, and
 personal signing links when changing the hosting workflow.

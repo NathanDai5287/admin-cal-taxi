@@ -1,4 +1,4 @@
--- Run after setting DOCUMENT_INGESTION_SECRET on Vercel and storing the SAME
+-- Run after setting DOCUMENT_INGESTION_SECRET on minmus and storing the SAME
 -- value as document_ingestion_secret in Supabase Vault. Never commit secrets.
 create extension if not exists pg_cron;
 create extension if not exists pg_net;

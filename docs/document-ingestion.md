@@ -44,9 +44,9 @@ new generation. Approved report source text and published policy are protected.
 
 ## Production activation (not enabled by this change)
 
-1. Set a random `DOCUMENT_INGESTION_SECRET` in Vercel's production environment.
+1. Set a random `DOCUMENT_INGESTION_SECRET` in minmus's `production.env`.
 2. Store the same value in Supabase Vault as `document_ingestion_secret`.
-3. Set `DOCUMENT_INGESTION_ENABLED=true` in Vercel and redeploy from `origin/main`.
+3. Set `DOCUMENT_INGESTION_ENABLED=true` in the same file. Minmus rebuilds by itself.
 4. Execute `scripts/configure-ingestion-cron.sql` against the linked database.
 5. Check the cron HTTP response and job progress with no browser or local worker
    running. Verify the deployed ref and SHA before declaring rollout complete.

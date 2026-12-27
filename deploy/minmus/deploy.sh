@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # Builds a commit in its own folder, checks it on a spare port, then makes it live.
 #
-#   deploy.sh          deploy origin/main if it is new (what the timer runs)
+#   deploy.sh          deploy origin/main if it or the settings changed (the timer runs this)
 #   deploy.sh <ref>    deploy this branch, tag, or commit, even if it failed before
 #
+# Next.js bakes some settings into the build, so a release is one commit plus one
+# version of production.env. Editing that file therefore causes a rebuild.
 # A failed build or health check leaves the running version alone.
 set -euo pipefail
 
@@ -11,14 +13,14 @@ APP_DIR="${APP_DIR:-$HOME/apps/admin-cal-taxi}"
 SERVICE="${SERVICE:-admin-cal-taxi-web.service}"
 LIVE_PORT="${LIVE_PORT:-3010}"
 CHECK_PORT="${CHECK_PORT:-3011}"
-RELEASES_TO_KEEP=3
+RELEASES_TO_KEEP=2 # about 2 GB each
 HEALTH_ATTEMPTS=30
 
 REPO="$APP_DIR/repo"
 RELEASES="$APP_DIR/releases"
 CURRENT="$APP_DIR/current"
 ENV_FILE="$APP_DIR/shared/production.env"
-FAILED_FILE="$APP_DIR/shared/last-failed-commit"
+FAILED_FILE="$APP_DIR/shared/last-failed-release"
 requested_ref="${1:-}"
 check_pid=""
 
@@ -62,9 +64,9 @@ build_release() {
   rm -rf "$release"
   mkdir -p "$release" || return 1
   git -C "$REPO" archive "$commit" | tar -x -C "$release" || return 1
-  # The commit doubles as Next's deployment ID, so tabs left open on an older
-  # version reload instead of calling code that no longer exists.
-  echo "NEXT_DEPLOYMENT_ID=$commit" > "$release/release.env"
+  # With a deployment ID, tabs left open on an older version reload instead of
+  # calling code that no longer exists.
+  echo "NEXT_DEPLOYMENT_ID=$(basename "$release")" > "$release/release.env"
   (
     cd "$release" || exit 1
     npm ci --no-audit --no-fund || exit 1
@@ -112,7 +114,7 @@ prune_releases() {
 }
 
 fail() {
-  echo "$commit" > "$FAILED_FILE"
+  echo "$name" > "$FAILED_FILE"
   log "$1"
   exit 1
 }
@@ -134,21 +136,23 @@ else
 fi
 
 previous="$(readlink -f "$CURRENT" 2>/dev/null || true)"
-release="$RELEASES/$commit"
+settings_version="$(sha256sum "$ENV_FILE" | cut -c1-8)"
+name="$commit-$settings_version"
+release="$RELEASES/$name"
 if [[ "$previous" == "$release" && -z "$requested_ref" ]]; then exit 0; fi
-if [[ -z "$requested_ref" && "$(cat "$FAILED_FILE" 2>/dev/null)" == "$commit" ]]; then exit 0; fi
+if [[ -z "$requested_ref" && "$(cat "$FAILED_FILE" 2>/dev/null)" == "$name" ]]; then exit 0; fi
 
 if [[ "$previous" == "$release" ]]; then
-  log "$commit is already live. Restarting it."
+  log "$name is already live. Restarting it."
   systemctl --user restart "$SERVICE"
   healthy "$LIVE_PORT" || { log "The live site is not healthy."; exit 1; }
   exit 0
 fi
 
 if [[ -f "$release/.verified" ]]; then
-  log "Reusing the finished build of $commit"
+  log "Reusing the finished build of $name"
 else
-  log "Building $commit"
+  log "Building $name"
   build_release "$release" "$commit" || fail "Build failed. The live version is unchanged."
   check_release "$release" || fail "Health check failed. The live version is unchanged."
   touch "$release/.verified"
@@ -158,12 +162,13 @@ activate "$release"
 if ! healthy "$LIVE_PORT"; then
   if [[ -d "$previous" ]]; then
     activate "$previous"
-    fail "$commit did not start. Went back to $(basename "$previous")."
+    healthy "$LIVE_PORT" || fail "$name did not start, and going back to $(basename "$previous") failed too."
+    fail "$name did not start. Went back to $(basename "$previous")."
   fi
-  fail "$commit did not start, and there is no earlier version to go back to."
+  fail "$name did not start, and there is no earlier version to go back to."
 fi
 
 rm -f "$FAILED_FILE"
 touch "$release"
 prune_releases
-log "Live: $commit"
+log "Live: $name"
