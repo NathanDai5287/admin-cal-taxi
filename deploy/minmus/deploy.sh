@@ -125,6 +125,7 @@ prune_releases() {
 
 fail() {
   echo "$name" > "$FAILED_FILE"
+  [[ -f "$release/.verified" ]] || rm -rf "$release"
   log "$1"
   exit 1
 }
