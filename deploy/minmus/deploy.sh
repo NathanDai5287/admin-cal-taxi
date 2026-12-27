@@ -33,7 +33,7 @@ stop_check_server() {
 
 page_ok() {
   curl --silent --fail --max-time 10 --output /dev/null \
-    --header "Host: $2" --header "X-Forwarded-Proto: https" "http://127.0.0.1:$1$3"
+    --header "Host: $2" --header "X-Forwarded-Proto: https" "http://localhost:$1$3"
 }
 
 healthy() {
@@ -92,7 +92,7 @@ check_release() {
     # shellcheck disable=SC1091
     source release.env
     set +a
-    exec node node_modules/next/dist/bin/next start -H 127.0.0.1 -p "$CHECK_PORT"
+    exec node node_modules/next/dist/bin/next start -H localhost -p "$CHECK_PORT"
   ) &
   check_pid=$!
   local result=0

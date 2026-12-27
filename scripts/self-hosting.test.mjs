@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { clientAddress } from "../lib/client-address.ts";
+import { publicOrigin } from "../lib/public-origin.ts";
 import { getCookieOptions } from "../lib/reimbursements/supabase/cookie-options.ts";
 
 function withEnvironment(values, run) {
@@ -39,4 +40,16 @@ test("without the tunnel Cloudflare's header is not trusted", () => {
   const headers = new Headers({ "x-forwarded-for": "203.0.113.7", "cf-connecting-ip": "6.6.6.6" });
   assert.equal(withEnvironment({}, () => clientAddress(headers)), "203.0.113.7");
   assert.equal(withEnvironment({}, () => clientAddress(new Headers())), "unknown");
+});
+
+test("links use the address the visitor used, not the local server", () => {
+  const request = new Request("https://localhost:3010/auth/callback", { headers: { host: "admin.cal.taxi" } });
+  assert.equal(publicOrigin(request), "https://admin.cal.taxi");
+});
+
+test("a forged or local host never becomes a public link", () => {
+  for (const host of ["evil.example", "admin.cal.taxi.evil.example", "localhost:3000", ""]) {
+    const request = new Request("http://localhost:3000/", { headers: { host } });
+    assert.equal(publicOrigin(request), "http://localhost:3000");
+  }
 });

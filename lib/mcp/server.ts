@@ -4,6 +4,7 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { fromSupabaseUrl, withOAuthProtectedResource, withSupabase } from "@supabase/server";
 import { z } from "zod";
 
+import { publicOrigin } from "@/lib/public-origin";
 import { incomeSources } from "@/lib/reimbursements/financial-report";
 import { categoryValues, formatCategory } from "@/lib/reimbursements/format";
 import { sendDiscordDuesAnnouncement } from "@/lib/reimbursements/discord";
@@ -732,7 +733,7 @@ function registerNuNewsTools(server: McpServer, supabase: Supabase, caller: McpC
 export function createMcpRouteHandler() {
   const environment = requiredEnvironment();
   const protectedResource = withOAuthProtectedResource({
-    resourceServer: (request) => `${new URL(request.url).origin}/api/mcp`,
+    resourceServer: (request) => `${publicOrigin(request)}/api/mcp`,
     authorizationServer: fromSupabaseUrl(environment.url),
   });
   return protectedResource(withSupabase<Database>(

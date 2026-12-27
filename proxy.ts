@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { publicOrigin } from "@/lib/public-origin";
 import { publicSitePath } from "@/lib/public-site-routing";
 import { updateSession } from "@/lib/reimbursements/supabase/proxy";
 
@@ -25,9 +26,7 @@ export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   // Vercel did this at its edge. Cloudflare passes plain HTTP through.
   if (process.env.SELF_HOSTED === "true" && request.headers.get("x-forwarded-proto") === "http") {
-    const url = request.nextUrl.clone();
-    url.protocol = "https:";
-    return NextResponse.redirect(url, 308);
+    return NextResponse.redirect(new URL(pathname + request.nextUrl.search, publicOrigin(request)), 308);
   }
   if (pathname.startsWith("/api/email-tracking/")) return NextResponse.next();
   // Connect authenticates with its own short-lived, server-checked session.

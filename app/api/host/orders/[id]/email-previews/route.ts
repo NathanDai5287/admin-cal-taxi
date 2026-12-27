@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { previewHostingEmailAction } from "@/app/(admin)/host/orders/email-actions";
+import { publicOrigin } from "@/lib/public-origin";
 
 // A Route Handler lets independent background previews run concurrently;
 // browser Server Actions are queued, including signature refreshes.
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  if (request.headers.get("origin") !== publicOrigin(request)) {
     return NextResponse.json({ ok: false, error: "Preview requests must originate from this app." }, { status: 403 });
   }
   const { id } = await params;

@@ -6,8 +6,9 @@ WorkingDirectory=%h/apps/admin-cal-taxi/current
 Environment=NODE_ENV=production
 EnvironmentFile=%h/apps/admin-cal-taxi/shared/production.env
 EnvironmentFile=%h/apps/admin-cal-taxi/current/release.env
-# Loopback only: the app trusts the Host header, so only the tunnel may reach it.
-ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3010
+# Loopback only, so every visitor comes through the tunnel. Keep the name
+# "localhost": with 127.0.0.1, Next.js page rewrites fail behind an HTTPS proxy.
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start -H localhost -p 3010
 Restart=always
 RestartSec=2
 # Lets receipt processing and other after-response work finish before a restart.

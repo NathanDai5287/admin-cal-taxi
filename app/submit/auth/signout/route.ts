@@ -1,6 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { NextResponse, type NextRequest } from "next/server";
 
+import { publicOrigin } from "@/lib/public-origin";
 import { clearAuthCookies } from "@/lib/reimbursements/supabase/cookie-options";
 import { createClient } from "@/lib/reimbursements/supabase/server";
 
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
   await supabase.auth.signOut();
 
   revalidatePath("/", "layout");
-  const response = NextResponse.redirect(new URL("/login", request.url), { status: 302 });
+  const response = NextResponse.redirect(new URL("/login", publicOrigin(request)), { status: 302 });
   clearAuthCookies(request, response);
   return response;
 }

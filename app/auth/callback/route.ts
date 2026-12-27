@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { publicOrigin } from "@/lib/public-origin";
 import { createClient } from "@/lib/reimbursements/supabase/server";
 
 // Only same-origin absolute paths: "//evil.com" is protocol-relative and
@@ -12,7 +13,8 @@ function safeNext(value: string | null) {
 }
 
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  const origin = publicOrigin(request);
   const code = searchParams.get("code");
   const next = safeNext(searchParams.get("next"));
 
