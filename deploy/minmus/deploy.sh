@@ -38,12 +38,22 @@ page_ok() {
     --header "Host: $2" --header "X-Forwarded-Proto: https" "http://localhost:$1$3"
 }
 
+# Sign-in breaks if the app sends people to localhost instead of the public site.
+sign_in_ok() {
+  local target
+  target="$(curl --silent --max-time 10 --output /dev/null --write-out '%{redirect_url}' \
+    --header "Host: $2" --header "X-Forwarded-Proto: https" "http://localhost:$1/auth/callback")"
+  [[ "$target" == "https://$2/"* ]]
+}
+
 healthy() {
   local port="$1" attempt
   for ((attempt = 0; attempt < HEALTH_ATTEMPTS; attempt++)); do
     if page_ok "$port" cal.taxi / \
       && page_ok "$port" admin.cal.taxi /reimbursements/login \
-      && page_ok "$port" reimbursements.cal.taxi /login; then
+      && page_ok "$port" reimbursements.cal.taxi /login \
+      && sign_in_ok "$port" admin.cal.taxi \
+      && sign_in_ok "$port" reimbursements.cal.taxi; then
       return 0
     fi
     sleep 1
