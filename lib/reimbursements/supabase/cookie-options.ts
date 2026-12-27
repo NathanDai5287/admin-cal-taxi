@@ -3,16 +3,16 @@ import type { NextRequest, NextResponse } from "next/server";
 const FOUR_HUNDRED_DAYS_IN_SECONDS = 400 * 24 * 60 * 60;
 
 // Only the production deployment shares a cookie domain. Server code checks
-// Vercel's system env; in the browser VERCEL_ENV is not exposed to client
-// bundles, so detect by the host the page is actually served from. (Keying
-// off NEXT_PUBLIC_SITE_URL would also match local .env files copied from
+// SELF_HOSTED (minmus) or Vercel's system env; neither is exposed to client
+// bundles, so in the browser detect by the host the page is actually served
+// from. (Keying off NEXT_PUBLIC_SITE_URL would also match local .env files copied from
 // .env.example and break localhost sign-in with Secure cookies scoped to
 // the wrong domain.)
 function isSharedProductionDomain() {
   if (typeof window !== "undefined") {
     return window.location.hostname.endsWith("cal.taxi");
   }
-  return process.env.VERCEL_ENV === "production";
+  return process.env.SELF_HOSTED === "true" || process.env.VERCEL_ENV === "production";
 }
 
 // In production the session cookie is scoped to `.cal.taxi` so admin.cal.taxi

@@ -19,6 +19,7 @@
     "lint": "eslint",
     "test:mcp": "node --test scripts/mcp.test.mjs scripts/nu-news-mcp.test.mjs scripts/member-finance-mcp.test.mjs scripts/email-activity-mcp.test.mjs",
     "test:policy": "node --test scripts/gemini-policy.test.mjs scripts/policy-database.test.mjs",
+    "test:self-hosting": "node --test scripts/self-hosting.test.mjs",
     "test:public-site": "node --test scripts/public-site-routing.test.mjs scripts/public-site-images.test.mjs",
     "test:venue": "node --test scripts/venue-inquiries.test.mjs",
     "test:mailing-list": "node --test scripts/mailing-list.test.mjs scripts/mailing-list-database.test.mjs scripts/mailing-list-actions.test.mjs",

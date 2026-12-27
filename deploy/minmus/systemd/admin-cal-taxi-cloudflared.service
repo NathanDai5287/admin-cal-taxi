@@ -1,0 +1,10 @@
+[Unit]
+Description=Cloudflare Tunnel for the cal.taxi websites
+
+[Service]
+ExecStart=/usr/local/bin/cloudflared --no-autoupdate --config %h/.cloudflared/admin-cal-taxi.yml tunnel run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

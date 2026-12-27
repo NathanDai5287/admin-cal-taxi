@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 
+import { clientAddress } from "@/lib/client-address";
 import { VenueInquiryRateLimitError, saveVenueInquiry } from "@/lib/venue-inquiries";
 import { venueInquirySchema, venueInquiryValidationMessage } from "@/lib/venue-inquiry";
 
@@ -71,9 +72,7 @@ export async function submitVenueInquiry(
   }
 
   const headerStore = await headers();
-  const address = (headerStore.get("x-forwarded-for") ?? headerStore.get("x-real-ip") ?? "unknown")
-    .split(",", 1)[0]
-    .trim();
+  const address = clientAddress(headerStore);
   const userAgent = headerStore.get("user-agent") ?? "unknown";
 
   try {

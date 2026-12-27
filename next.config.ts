@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
     ];
   },
   experimental: {
+    // Behind the Cloudflare tunnel, build request URLs from the public Host
+    // header (as https) instead of localhost. Next.js turns this on by itself
+    // on Vercel. Safe only because the server listens on loopback and the tunnel
+    // forwards just our hostnames.
+    trustHostHeader: process.env.SELF_HOSTED === "true",
     // Accreditation evidence/templates are validated at 25 MB in their
     // authenticated server actions. Leave a small multipart overhead margin.
     serverActions: { bodySizeLimit: "30mb" },
