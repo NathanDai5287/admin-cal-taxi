@@ -2,7 +2,7 @@
 
 `cal.taxi`, `www.cal.taxi`, `admin.cal.taxi`, and `reimbursements.cal.taxi` are one
 Next.js server on minmus. A dedicated Cloudflare tunnel carries visitors to it, so
-minmus has no open web ports. Everything runs as user services; none need `sudo`.
+minmus has no open web ports. Everything runs as user services, not as root.
 
 | Service | Job |
 | --- | --- |
@@ -13,6 +13,17 @@ minmus has no open web ports. Everything runs as user services; none need `sudo`
 Files live in `~/apps/admin-cal-taxi`: `repo` (used only to fetch commits), `releases`
 (the live version and the one before it), `current` (a link to the live version), and
 `shared/production.env` (settings and secrets; never commit it).
+
+## First-time setup
+
+This asks for the secrets, builds `main`, starts everything, creates the tunnel, and
+switches DNS. It is safe to run again, for example to add a secret you skipped.
+
+```sh
+sudo bash ~/apps/admin-cal-taxi/repo/deploy/minmus/setup.sh
+```
+
+`sudo` is only used to keep the site running while nobody is logged in.
 
 ## Deploying
 
