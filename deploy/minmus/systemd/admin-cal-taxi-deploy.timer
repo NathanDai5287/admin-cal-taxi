@@ -1,0 +1,10 @@
+[Unit]
+Description=Check main for new cal.taxi commits every minute
+
+[Timer]
+OnActiveSec=30s
+OnUnitInactiveSec=60s
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

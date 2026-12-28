@@ -1,0 +1,8 @@
+[Unit]
+Description=Deploy new cal.taxi commits from main
+
+[Service]
+Type=oneshot
+ExecStart=%h/apps/admin-cal-taxi/current/deploy/minmus/deploy.sh
+Nice=10
+TimeoutStartSec=20min

@@ -15,6 +15,9 @@ search, editing, and CSV / pasted spreadsheet imports at `/mailing-list`.
   the same deployment: `proxy.ts` detects the host and rewrites `/` to the
   internal `/submit` route.
 
+All of these run on minmus. See [Hosting on minmus](deploy/minmus/README.md) for
+deployments, settings, logs, and rollbacks.
+
 To run the member site locally, visit `http://reimbursements.localhost:3000`.
 
 ### Accounts and roles

@@ -1,0 +1,13 @@
+# Copy to ~/.cloudflared/admin-cal-taxi.yml and replace TUNNEL_ID.
+tunnel: TUNNEL_ID
+credentials-file: /home/natha/.cloudflared/admin-cal-taxi.json
+ingress:
+  - hostname: cal.taxi
+    service: http://localhost:3010
+  - hostname: www.cal.taxi
+    service: http://localhost:3010
+  - hostname: admin.cal.taxi
+    service: http://localhost:3010
+  - hostname: reimbursements.cal.taxi
+    service: http://localhost:3010
+  - service: http_status:404

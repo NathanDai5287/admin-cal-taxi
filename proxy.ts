@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
+import { publicOrigin } from "@/lib/public-origin";
 import { publicSitePath } from "@/lib/public-site-routing";
 import { updateSession } from "@/lib/reimbursements/supabase/proxy";
 
@@ -23,6 +24,10 @@ const PUBLIC_HOSTNAMES = new Set([
 export default async function proxy(request: NextRequest) {
   const hostname = (request.headers.get("host") ?? "").toLowerCase().split(":")[0];
   const { pathname } = request.nextUrl;
+  // Vercel did this at its edge. Cloudflare passes plain HTTP through.
+  if (process.env.SELF_HOSTED === "true" && request.headers.get("x-forwarded-proto") === "http") {
+    return NextResponse.redirect(new URL(pathname + request.nextUrl.search, publicOrigin(request)), 308);
+  }
   if (pathname.startsWith("/api/email-tracking/")) return NextResponse.next();
   // Connect authenticates with its own short-lived, server-checked session.
   // Keep the same public route on both the chapter and admin host.
